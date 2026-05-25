@@ -1,0 +1,234 @@
+WEATHERNOW - USER NAVIGATION SEQUENCES
+======================================
+
+This guide follows what the user does on the website and identifies the code
+used for each sequence.
+
+JavaScript files:
+- js/app.js: screen actions and event flow.
+- js/api.js: city and weather requests.
+- js/storage.js: favorites and last-search saving.
+- js/weather.js: weather descriptions and themes.
+
+
+SEQUENCE 1: OPEN THE SITE
+=========================
+
+What appears:
+- The search form.
+- The welcome card.
+- The favorites panel.
+- The last-search shortcut only when one is stored for this tab.
+
+Visible HTML:
+- Search form: index.html lines 41-71
+- Last-search button: index.html line 73
+- Welcome card: index.html lines 116-120
+- Favorites panel: index.html lines 123-135
+
+Code sequence:
+1. index.html lines 15-18 load api.js, storage.js, weather.js, then app.js.
+2. app.js line 35 calls storage.js readFavorites() to load saved favorites.
+3. app.js line 372 calls renderFavorites() to display them.
+4. app.js line 373 calls renderLastSearch() to check the last search.
+5. storage.js lines 5-13 read permanent favorites from localStorage.
+6. storage.js lines 23-30 read the latest tab search from sessionStorage.
+
+
+SEQUENCE 2: TYPE A CITY AND USE SUGGESTIONS
+===========================================
+
+What the user does:
+Types at least two letters in the city input.
+
+Visible HTML:
+- Input: index.html lines 48-59
+- Suggestion list: index.html lines 61-66
+
+Code sequence:
+1. app.js line 339 listens for typing and calls scheduleSuggestions().
+2. app.js lines 267-276 waits briefly, preventing too many requests.
+3. app.js lines 248-265 calls api.js findLocations().
+4. api.js lines 21-35 requests matching cities from Open-Meteo.
+5. app.js lines 211-246 creates visible clickable suggestions.
+
+Keyboard navigation:
+- app.js lines 340-360 handles Escape, arrows and Enter.
+- app.js lines 187-203 highlights the active suggestion.
+
+When a suggestion is chosen:
+1. app.js lines 205-209 puts its name into the input and calls
+   displayLocation().
+2. app.js lines 121-145 loads the weather.
+3. api.js lines 48-57 requests current weather.
+4. app.js lines 85-103 displays the result.
+
+
+SEQUENCE 3: CLICK "RECHERCHER"
+==============================
+
+What the user does:
+Types a city and submits the form using the button or Enter.
+
+Visible HTML:
+- Search form and button: index.html lines 41-71
+- Feedback message: index.html lines 74-76
+- Result card: index.html lines 80-114
+
+Code sequence:
+1. app.js lines 331-337 hears form submission and calls searchCity().
+2. app.js lines 147-171 starts loading and controls errors.
+3. api.js lines 37-46 chooses a matching city location.
+4. api.js lines 48-57 requests current weather.
+5. app.js lines 85-103 writes the result into the weather card.
+6. app.js lines 105-119 prepares the last-search shortcut.
+
+Loading messages:
+- app.js lines 51-59 controls feedback text and the loading button state.
+
+
+SEQUENCE 4: SAVE THE LAST SEARCH
+================================
+
+Purpose:
+The most recently displayed city becomes a quick button the user can open
+again during the same browser tab session.
+
+Visible HTML:
+- Last-search button: index.html line 73
+
+Saving sequence:
+1. A normal typed search calls app.js saveLastSearch() at line 161.
+2. Opening a suggestion or favorite calls it at app.js lines 133-135.
+3. app.js lines 105-108 send the location to storage and refresh the button.
+4. storage.js lines 19-21 store it in sessionStorage.
+5. app.js lines 110-119 set the visible button label and show it.
+
+Opening last search:
+1. app.js lines 365-370 listens for clicking the shortcut.
+2. storage.js lines 23-30 reads the saved location.
+3. app.js lines 121-145 displays fresh weather for it.
+
+Important:
+sessionStorage is used here, so this shortcut belongs to the current tab.
+
+
+SEQUENCE 5: DISPLAY WEATHER AND CHANGE THE THEME
+================================================
+
+What appears after a successful load:
+- City name, weather description and icon.
+- Temperature, humidity, wind and feels-like temperature.
+- A weather-matching background/theme.
+
+Code sequence:
+1. app.js lines 85-103 fills the weather result card.
+2. app.js line 91 uses weather.js weatherDescription().
+3. weather.js lines 19-50 translate the numeric API weather code.
+4. app.js line 98 calls updateTheme().
+5. app.js lines 61-73 uses weather.js weatherPresentation().
+6. weather.js lines 2-17 chooses sunny, cloudy, rainy or night display.
+7. css/style.css lines 28-63 contains the visible theme colors.
+
+
+SEQUENCE 6: ADD A FAVORITE
+==========================
+
+What the user does:
+Displays a city and clicks "Ajouter aux favoris".
+
+Visible HTML:
+- Favorite button: index.html lines 110-113
+- Favorites panel: index.html lines 123-135
+
+Code sequence:
+1. app.js line 364 connects the button to toggleCurrentFavorite().
+2. app.js lines 312-329 checks if the current city is already saved.
+3. If new, it adds the city and calls storage.js saveFavorites().
+4. storage.js lines 15-17 stores the array in localStorage.
+5. app.js lines 278-303 draws the saved-city buttons and updates the count.
+6. app.js lines 75-83 changes the card button to "Retirer des favoris".
+
+Why favorites remain later:
+They use localStorage, which remains after refresh or browser reopening.
+
+
+SEQUENCE 7: OPEN A FAVORITE
+===========================
+
+What the user does:
+Clicks a saved city's name in the favorites panel.
+
+Code sequence:
+1. app.js lines 278-303 creates one city button per favorite.
+2. app.js line 291 connects that button to displayLocation(favorite).
+3. app.js lines 121-145 asks for current weather for the saved location.
+4. api.js lines 48-57 provides the updated weather data.
+5. app.js lines 85-103 updates the weather card.
+6. app.js lines 105-119 saves this opened city as the last search.
+
+
+SEQUENCE 8: REMOVE A FAVORITE
+=============================
+
+There are two removal paths:
+- Click the X button next to a saved city.
+- Open the saved city and click "Retirer des favoris".
+
+X button path:
+1. app.js lines 293-298 creates and connects the remove button.
+2. Clicking it calls removeFavorite().
+
+Weather-card button path:
+1. app.js line 364 calls toggleCurrentFavorite().
+2. app.js lines 321-322 notices it is saved and calls removeFavorite().
+
+Removal result:
+1. app.js lines 305-310 removes the city from the array.
+2. storage.js lines 15-17 updates localStorage.
+3. app.js lines 278-303 redraws the panel and its counter.
+4. app.js lines 75-83 updates the add/remove button wording.
+
+
+SEQUENCE 9: ERROR OR NEW REQUEST
+================================
+
+What can happen:
+- No city is found.
+- The API request fails.
+- The user selects another city before an older request finishes.
+
+Code locations:
+- API/request errors: js/api.js lines 13-19 and lines 37-46
+- Weather display request handling: js/app.js lines 121-145
+- Submitted search handling: js/app.js lines 147-171
+- Suggestion cancellation: js/app.js lines 173-185 and lines 248-265
+
+AbortController in app.js ensures an earlier request does not replace a newer
+selection on the screen.
+
+
+SHORT FLOW MAP
+==============
+
+OPEN PAGE
+  -> storage.js readFavorites()
+  -> app.js renderFavorites()
+  -> app.js renderLastSearch()
+
+SEARCH CITY
+  -> app.js searchCity()
+  -> api.js findLocation()
+  -> api.js findWeather()
+  -> app.js renderWeather()
+  -> storage.js saveLastSearch()
+
+ADD FAVORITE
+  -> app.js toggleCurrentFavorite()
+  -> storage.js saveFavorites()
+  -> app.js renderFavorites()
+
+OPEN FAVORITE OR LAST SEARCH
+  -> app.js displayLocation()
+  -> api.js findWeather()
+  -> app.js renderWeather()

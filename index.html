@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#175c8f">
+    <title>WeatherNow | Météo intelligente</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    >
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/api.js" defer></script>
+    <script src="js/storage.js" defer></script>
+    <script src="js/weather.js" defer></script>
+    <script src="js/app.js" defer></script>
+  </head>
+  <body class="theme-default">
+    <div class="weather-glow weather-glow-one" aria-hidden="true"></div>
+    <div class="weather-glow weather-glow-two" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="WeatherNow, accueil">
+        <span class="brand-mark" aria-hidden="true">W</span>
+        <span>WeatherNow</span>
+      </a>
+      <p class="topbar-label">Météo en temps réel</p>
+    </header>
+
+    <main class="layout">
+      <section class="hero" aria-label="Recherche météo">
+        <p class="eyebrow">Plateforme météo intelligente</p>
+        <h1>Quel temps fait-il<br>dans votre ville ?</h1>
+        <p class="intro">
+          Recherchez une ville, suivez ses conditions actuelles et gardez vos
+          destinations favorites à portée de clic.
+        </p>
+
+        <form class="search-form" id="search-form" role="search">
+          <label class="sr-only" for="city-input">Nom de la ville</label>
+          <div class="search-field">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m21 21-4.4-4.4m2-5.1a7.1 7.1 0 1 1-14.2 0 7.1 7.1 0 0 1 14.2 0Z"></path>
+              </svg>
+              <input
+                id="city-input"
+                name="city"
+                type="search"
+                autocomplete="off"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-controls="city-suggestions"
+                aria-expanded="false"
+                placeholder="Ex. Tunis, Paris, Montreal"
+                required
+              >
+            </div>
+            <ul
+              class="suggestions hidden"
+              id="city-suggestions"
+              role="listbox"
+              aria-label="Suggestions de villes"
+            ></ul>
+          </div>
+          <button class="primary-button" id="submit-button" type="submit">
+            Rechercher
+          </button>
+        </form>
+
+        <button class="last-search hidden" id="last-search" type="button"></button>
+        <p class="feedback" id="feedback" role="status" aria-live="polite">
+          Commencez par rechercher une ville.
+        </p>
+      </section>
+
+      <section class="dashboard" aria-label="Résultat météo">
+        <article class="weather-card hidden" id="weather-card">
+          <div class="weather-heading">
+            <div>
+              <p class="card-label">Maintenant</p>
+              <h2 id="city-name"></h2>
+              <p class="description" id="description"></p>
+            </div>
+            <span class="weather-icon" id="weather-icon" aria-hidden="true"></span>
+          </div>
+
+          <div class="temperature-line">
+            <strong id="temperature"></strong>
+            <span id="local-time"></span>
+          </div>
+
+          <dl class="details">
+            <div>
+              <dt>Humidité</dt>
+              <dd id="humidity"></dd>
+            </div>
+            <div>
+              <dt>Vent</dt>
+              <dd id="wind"></dd>
+            </div>
+            <div>
+              <dt>Ressenti</dt>
+              <dd id="feels-like"></dd>
+            </div>
+          </dl>
+
+          <button class="favorite-button" id="favorite-button" type="button">
+            <span aria-hidden="true">+</span>
+            Ajouter aux favoris
+          </button>
+        </article>
+
+        <div class="welcome-card" id="welcome-card">
+          <span aria-hidden="true">☀</span>
+          <h2>Votre météo ici</h2>
+          <p>Une recherche suffit pour afficher les conditions du moment.</p>
+        </div>
+      </section>
+
+      <aside class="favorites-panel" aria-labelledby="favorites-title">
+        <div class="panel-heading">
+          <div>
+            <p class="card-label">Sauvegarde locale</p>
+            <h2 id="favorites-title">Villes favorites</h2>
+          </div>
+          <span class="counter" id="favorite-count">0</span>
+        </div>
+        <ul class="favorites-list" id="favorites-list"></ul>
+        <p class="empty-favorites" id="empty-favorites">
+          Ajoutez une ville pour la retrouver lors de votre prochaine visite.
+        </p>
+      </aside>
+    </main>
+
+    <footer>
+      Données météo fournies par
+      <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>.
+    </footer>
+  </body>
+</html>
